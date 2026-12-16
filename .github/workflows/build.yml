@@ -1,22 +1,50 @@
-# Checks every push to main and every pull request: frontend build, Rust tests and clippy.
-# A v* tag, a package/** branch or a manual start also makes the packages for Linux, Windows and macOS, as run
-# artifacts. After all three platforms pass, a v* tag also puts them in a draft GitHub Release: check it, then
-# publish it by hand. To try a packaging change without a release, push it to a package/** branch first.
+# Runs the checks (frontend build, Rust tests, clippy), then makes the packages for Linux, Windows and macOS as run artifacts.
+# It runs only when someone starts it on main: Actions > Run workflow, or `gh workflow run build.yml --ref main`. Add
+# `-f release=true` to also tag the version and publish its release, after every job passes. A push starts nothing.
+# Always use main: a run can read the caches of main and of its own branch or tag only, so main's stay warm for the next one.
 # Same triggers and release step as package.yml in MaxineStudio and BVE9100.
 # The app is not code-signed. The macOS build is ad-hoc signed (bundle.macOS.signingIdentity "-") so it opens
 # on Apple Silicon after the user clears the quarantine flag (see README).
 name: Build
 on:
   workflow_dispatch:
-  push:
-    branches: [main, 'package/**']
-    tags: ['v*']
-  pull_request:
+    inputs:
+      release:
+        description: Publish a release of this version (main only)
+        type: boolean
+        default: false
+# One run at a time, so two releases can't collide
+concurrency:
+  group: package
+  cancel-in-progress: false
 permissions:
   contents: read
 
 jobs:
+  # Stops a release that can't work before the builds start
+  version:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          [ "$RELEASE" = true ] || exit 0
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Release from main only, not $GITHUB_REF_NAME"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version exists already: change the version in package.json"; exit 1
+          fi
+
   check:
+    needs: version
     name: checks
     runs-on: ubuntu-22.04
     steps:
@@ -38,7 +66,6 @@ jobs:
   package:
     name: ${{ matrix.name }}
     needs: check
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/package/')
     strategy:
       fail-fast: false
       matrix:
@@ -80,22 +107,26 @@ jobs:
           compression-level: 0
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: package
+    if: inputs.release
+    needs: [version, package]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { path: packages }
-      - name: Draft release
+      # Makes the tag too, on the commit that was built
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          find packages -type f | sort
-          # Every package type must be there.
-          for ext in deb rpm AppImage msi exe dmg; do
-            find packages -type f -name "*.$ext" | grep -q . || { echo "no .$ext package"; exit 1; }
+          files=()
+          for ext in .deb .rpm .AppImage .msi -setup.exe .dmg; do
+            found=$(find packages -type f -name "*$ext")
+            [ -n "$found" ] || { echo "::error::no $ext package"; exit 1; }
+            while read -r f; do files+=("$f"); done <<< "$found"
           done
-          find packages -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft \
-            --title "Virtual USB Manager $GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY"
+          printf '%s\n' "${files[@]}"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Virtual USB Manager $VERSION" --generate-notes "${files[@]}"

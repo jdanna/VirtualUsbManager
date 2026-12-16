@@ -24,7 +24,7 @@ npm run app:dev        # the real app (needs WebKitGTK dev libs on Linux)
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-CI (`.github/workflows/build.yml`) runs the checks on `main` and pull requests. A `v*` tag, a `package/**` branch or a manual start also builds the Linux, Windows and macOS packages. Only a tag makes a draft release, after all three platforms pass. The triggers match MaxineStudio and BVE9100.
+CI (`.github/workflows/build.yml`) runs only when it is started by hand on `main`. A push or a tag starts nothing: run the checks above before a push. To build: `gh workflow run build.yml --ref main`. To release: change the version, push `main`, then run the same command with `-f release=true`. It tags the version and publishes the release after every job passes, with generated notes to edit after. Use `main` only: a run on another branch or a tag cannot leave its cache for the next one. MaxineStudio and BVE9100 work the same way.
 
 ## Proxmox facts (verified in source, do not change without checking again)
 
