@@ -53,6 +53,6 @@ npm test            # Rust tests
 npm run app:build   # installers in target/release/bundle
 ```
 
-GitHub Actions builds Linux, Windows and macOS on each push. A `v*` tag makes a draft release.
+GitHub Actions runs the checks on each push to `main`. A `v*` tag also builds Linux, Windows and macOS and makes a draft release.
 
 Proxmox is a registered trademark of Proxmox Server Solutions GmbH. This project is not affiliated with Proxmox.

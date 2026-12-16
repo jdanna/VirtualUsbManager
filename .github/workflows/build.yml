@@ -1,13 +1,15 @@
-# Builds Virtual USB Manager for Linux, Windows and macOS, and runs the checks.
-# Every push and pull request gets the packages as run artifacts. A pushed v* tag also makes a draft GitHub
-# Release with the packages: check it, then publish it by hand.
+# Checks every push to main and every pull request: frontend build, Rust tests and clippy.
+# A v* tag, a package/** branch or a manual start also makes the packages for Linux, Windows and macOS, as run
+# artifacts. After all three platforms pass, a v* tag also puts them in a draft GitHub Release: check it, then
+# publish it by hand. To try a packaging change without a release, push it to a package/** branch first.
+# Same triggers and release step as package.yml in MaxineStudio and BVE9100.
 # The app is not code-signed. The macOS build is ad-hoc signed (bundle.macOS.signingIdentity "-") so it opens
 # on Apple Silicon after the user clears the quarantine flag (see README).
 name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'package/**']
     tags: ['v*']
   pull_request:
 permissions:
@@ -36,6 +38,7 @@ jobs:
   package:
     name: ${{ matrix.name }}
     needs: check
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/package/')
     strategy:
       fail-fast: false
       matrix:
@@ -46,8 +49,6 @@ jobs:
           # One app for Intel and Apple Silicon.
           - { name: mac, os: macos-latest, args: '--target universal-apple-darwin' }
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: write # only a tag push uses it, to make the draft release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,20 +65,37 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: npm ci
-      - uses: tauri-apps/tauri-action@v0
-        id: tauri
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: ${{ matrix.args }}
-          # Empty unless this is a tag push: then the action uploads to a draft release.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: Virtual USB Manager ${{ github.ref_name }}
-          releaseBody: See the README for install notes. The app is free and open source (MIT).
-          releaseDraft: true
-          prerelease: false
+      - run: npm run app:build -- ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
         with:
-          name: virtual-usb-manager-${{ matrix.name }}
-          path: ${{ join(fromJSON(steps.tauri.outputs.artifactPaths), fromJSON('"\n"')) }}
+          name: ${{ matrix.name }}
+          path: |
+            target/**/release/bundle/deb/*.deb
+            target/**/release/bundle/rpm/*.rpm
+            target/**/release/bundle/appimage/*.AppImage
+            target/**/release/bundle/msi/*.msi
+            target/**/release/bundle/nsis/*-setup.exe
+            target/**/release/bundle/dmg/*.dmg
           if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: packages }
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find packages -type f | sort
+          # Every package type must be there.
+          for ext in deb rpm AppImage msi exe dmg; do
+            find packages -type f -name "*.$ext" | grep -q . || { echo "no .$ext package"; exit 1; }
+          done
+          find packages -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft \
+            --title "Virtual USB Manager $GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY"

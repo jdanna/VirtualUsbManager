@@ -24,7 +24,7 @@ npm run app:dev        # the real app (needs WebKitGTK dev libs on Linux)
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-CI (`.github/workflows/build.yml`) runs the checks and builds Linux, Windows and macOS packages. A `v*` tag makes a draft release.
+CI (`.github/workflows/build.yml`) runs the checks on `main` and pull requests. A `v*` tag, a `package/**` branch or a manual start also builds the Linux, Windows and macOS packages. Only a tag makes a draft release, after all three platforms pass. The triggers match MaxineStudio and BVE9100.
 
 ## Proxmox facts (verified in source, do not change without checking again)
 
