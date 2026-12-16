@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 680" width="680" height="680">
   <title>Virtual USB Manager icon</title>
-  <desc>USB trident drawn as a glowing beam on the Retrograde dark blue gradient</desc>
+  <desc>USB trident in bold blue and green lines with one white hot spot, on the Retrograde dark blue gradient</desc>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0d1b2a"/>
@@ -16,16 +16,19 @@
       <stop offset="100%" stop-color="#060e17" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Beam: green-teal at the top, white hot in the middle, blue at the base -->
-    <linearGradient id="beamH" gradientUnits="userSpaceOnUse" x1="470" y1="110" x2="230" y2="590">
-      <stop offset="0%"   stop-color="#18b070" stop-opacity="0.85"/>
-      <stop offset="22%"  stop-color="#30d4a0" stop-opacity="1"/>
-      <stop offset="44%"  stop-color="#60e8c0" stop-opacity="1"/>
-      <stop offset="50%"  stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="56%"  stop-color="#60c8f8" stop-opacity="1"/>
-      <stop offset="78%"  stop-color="#2e8fdd" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#1e6bbd" stop-opacity="0.85"/>
+    <!-- Line color: blue at the base and left, green at the top and right. Same colors as the Plugboard and Luminary icons. -->
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="200" y1="480" x2="480" y2="200">
+      <stop offset="0%" stop-color="#2e8fdd"/>
+      <stop offset="36%" stop-color="#60c8f8"/>
+      <stop offset="54%" stop-color="#60e8c0"/>
+      <stop offset="100%" stop-color="#30d4a0"/>
     </linearGradient>
+    <!-- The one white hot spot, where the branches meet the shaft -->
+    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="340" cy="436" r="78">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
 
     <linearGradient id="gloss" x1="30%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08"/>
@@ -42,30 +45,27 @@
       <rect x="0" y="0" width="680" height="680" rx="151"/>
     </clipPath>
 
-    <filter id="f1" x="-100%" y="-100%" width="300%" height="300%">
+    <filter id="glowWide" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="22"/>
     </filter>
-    <filter id="f2" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="10"/>
-    </filter>
-    <filter id="f3" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="4"/>
-    </filter>
-    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="16"/>
+    <filter id="glowTight" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
     </filter>
 
     <!-- USB trident as one set of strokes: shaft, arrowhead, base disc,
          left branch to a round end, right branch to a square end. -->
     <g id="trident">
-      <path d="M340 186 V 506"/>
-      <path d="M340 104 L 386 182 L 294 182 Z"/>
-      <circle cx="340" cy="542" r="36"/>
-      <path d="M340 432 L 228 356 V 300"/>
-      <circle cx="228" cy="268" r="32"/>
-      <path d="M340 370 L 452 294 V 254"/>
-      <rect x="424" y="198" width="56" height="56" rx="6"/>
+      <path d="M340 180 V 504"/>
+      <path d="M340 84 L 394 180 L 286 180 Z"/>
+      <circle cx="340" cy="546" r="42"/>
+      <path d="M340 470 L 206 392 V 328"/>
+      <circle cx="206" cy="290" r="38"/>
+      <path d="M340 418 L 474 340 V 301"/>
+      <rect x="441" y="235" width="66" height="66" rx="3"/>
     </g>
+    <mask id="lineMask" maskUnits="userSpaceOnUse" x="0" y="0" width="680" height="680">
+      <use xlink:href="#trident" href="#trident" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+    </mask>
   </defs>
 
   <g clip-path="url(#roundclip)">
@@ -73,32 +73,13 @@
     <rect width="680" height="680" fill="url(#ambientGlow)"/>
     <rect width="680" height="680" fill="url(#ambientRight)"/>
 
-    <!-- SHADOW -->
-    <g filter="url(#dropShadow)" opacity="0.4" transform="translate(5,9)">
-      <use xlink:href="#trident" href="#trident" fill="none" stroke="#000" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="340" cy="436" r="62" fill="#ffffff" opacity="0.22" filter="url(#glowWide)"/>
+    <g fill="none" stroke-width="28" stroke-linejoin="round">
+      <!-- Glow: the same line, blurred. Then the solid line. Then the hot spot, as one masked fill, so overlaps show no seams. -->
+      <use xlink:href="#trident" href="#trident" stroke="url(#line)" opacity="0.45" filter="url(#glowTight)"/>
+      <use xlink:href="#trident" href="#trident" stroke="url(#line)"/>
     </g>
-
-    <!-- LAYER 1: outer bloom -->
-    <use xlink:href="#trident" href="#trident" fill="none" stroke="url(#beamH)" stroke-width="66"
-         stroke-linejoin="round" stroke-linecap="round" opacity="0.1" filter="url(#f1)"/>
-    <!-- LAYER 2: medium glow -->
-    <use xlink:href="#trident" href="#trident" fill="none" stroke="url(#beamH)" stroke-width="46"
-         stroke-linejoin="round" stroke-linecap="round" opacity="0.4" filter="url(#f2)"/>
-    <!-- LAYER 3: tight glow -->
-    <use xlink:href="#trident" href="#trident" fill="none" stroke="url(#beamH)" stroke-width="36"
-         stroke-linejoin="round" stroke-linecap="round" opacity="0.65" filter="url(#f3)"/>
-
-    <!-- DARK TUBE -->
-    <use xlink:href="#trident" href="#trident" fill="#0b1a28" stroke="#0b1a28" stroke-width="30"
-         stroke-linejoin="round" stroke-linecap="round"/>
-
-    <!-- BRIGHT EDGE -->
-    <use xlink:href="#trident" href="#trident" fill="none" stroke="url(#beamH)" stroke-width="13"
-         stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/>
-
-    <!-- WHITE HOT CORE -->
-    <use xlink:href="#trident" href="#trident" fill="none" stroke="#ffffff" stroke-width="5.5"
-         stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+    <rect width="680" height="680" fill="url(#hot)" mask="url(#lineMask)"/>
 
     <rect width="680" height="680" fill="url(#gloss)"/>
   </g>

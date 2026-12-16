@@ -1,6 +1,6 @@
 [package]
 name = "virtual-usb-manager"
-version = "1.0.0"
+version = "1.0.1"
 description = "Move Proxmox VE USB passthrough devices between VMs by drag and drop"
 edition = "2021"
 license = "MIT"
