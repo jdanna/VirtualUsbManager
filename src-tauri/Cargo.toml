@@ -1,0 +1,20 @@
+[package]
+name = "virtual-usb-manager"
+version = "1.0.0"
+description = "Move Proxmox VE USB passthrough devices between VMs by drag and drop"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "virtual_usb_manager_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+pve-usb = { path = "../crates/pve-usb" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["sync"] }

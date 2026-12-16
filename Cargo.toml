@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["src-tauri", "crates/pve-usb"]
+
+# Dev builds: line tables for our crates, no debug info for dependencies.
+# Full debug info for WebKit/GTK bindings makes target/ several GB larger.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
