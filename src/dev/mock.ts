@@ -258,7 +258,7 @@ mockIPC(async (cmd, args) => {
       config = { ...config, settings: { ...config.settings, ...a.settings } }
       return config
     case 'plugin:app|version':
-      return '1.0.1'
+      return '1.0.2'
     default:
       throw { kind: 'invalid', message: `mock: no handler for ${cmd}` }
   }

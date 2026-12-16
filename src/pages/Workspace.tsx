@@ -398,7 +398,7 @@ function NodeBoard(props: {
   const lockedTab = !actions.root && (tab === 'host' || tab === 'port')
 
   return (
-    <>
+    <div className="split">
       <TopBar<BarTab>
         tabs={[...DEVICE_TABS.map((t) => ({ ...t, count: rows[t.id].length })), { id: 'groups', label: 'Groups', count: groups.length }]}
         tab={tab}
@@ -435,31 +435,33 @@ function NodeBoard(props: {
         )}
       </TopBar>
 
-      {vms.length === 0 ? (
-        <Empty>
-          {props.stopped > 0
-            ? `No running VMs${node ? ` on ${node}` : ''}. ${props.stopped} stopped ${props.stopped === 1 ? 'VM is' : 'VMs are'} not shown.`
-            : `No VMs to show${node ? ` on ${node}` : ''}. Containers (LXC) and hidden VMs are not shown.`}
-        </Empty>
-      ) : (
-        <div className="vm-columns">
-          {vms.map((vm) => (
-            <VmCard
-              key={`${vm.node}/${vm.vmid}`}
-              showNode={node === null && inv.nodes.length > 1}
-              vm={vm}
-              actions={actions}
-              groups={groups.map((g) => groupOnVmState(g, vm, assigned.on(g.id, vm))).filter((s) => s !== null)}
-              reason={(item) => dropReason(item, vm, inv, groups, actions.root)}
-            />
-          ))}
-        </div>
-      )}
+      <div className="split-rest">
+        {vms.length === 0 ? (
+          <Empty>
+            {props.stopped > 0
+              ? `No running VMs${node ? ` on ${node}` : ''}. ${props.stopped} stopped ${props.stopped === 1 ? 'VM is' : 'VMs are'} not shown.`
+              : `No VMs to show${node ? ` on ${node}` : ''}. Containers (LXC) and hidden VMs are not shown.`}
+          </Empty>
+        ) : (
+          <div className="vm-columns">
+            {vms.map((vm) => (
+              <VmCard
+                key={`${vm.node}/${vm.vmid}`}
+                showNode={node === null && inv.nodes.length > 1}
+                vm={vm}
+                actions={actions}
+                groups={groups.map((g) => groupOnVmState(g, vm, assigned.on(g.id, vm))).filter((s) => s !== null)}
+                reason={(item) => dropReason(item, vm, inv, groups, actions.root)}
+              />
+            ))}
+          </div>
+        )}
 
-      <div className={`remove-zone ${below.over ? 'drop-ok' : below.active ? 'drop-target' : ''}`} {...below.props}>
-        {below.active ? 'Drop here to remove it from its VM' : 'Drag a USB device or group here to remove it from its VM'}
+        <div className={`remove-zone ${below.over ? 'drop-ok' : below.active ? 'drop-target' : ''}`} {...below.props}>
+          {below.active ? 'Drop here to remove it from its VM' : 'Drag a USB device or group here to remove it from its VM'}
+        </div>
       </div>
-    </>
+    </div>
   )
 }
 

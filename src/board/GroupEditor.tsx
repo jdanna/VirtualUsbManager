@@ -32,7 +32,7 @@ export function GroupEditor({ inv, usage, groups, actions, hidden, editId, onEdi
   }
 
   return (
-    <>
+    <div className="split">
       <TopBar
         tabs={DEVICE_TABS.map((t) => ({ ...t, count: rows[t.id].length }))}
         tab={tab}
@@ -57,13 +57,15 @@ export function GroupEditor({ inv, usage, groups, actions, hidden, editId, onEdi
         )}
       </TopBar>
 
-      <div className="group-grid">
-        {groups.length === 0 && <Empty>No groups yet. Click New group.</Empty>}
-        {groups.map((g) => (
-          <GroupBox key={g.id} group={g} actions={actions} editing={editId === g.id} onEditDone={onEditDone} />
-        ))}
+      <div className="split-rest">
+        <div className="group-grid">
+          {groups.length === 0 && <Empty>No groups yet. Click New group.</Empty>}
+          {groups.map((g) => (
+            <GroupBox key={g.id} group={g} actions={actions} editing={editId === g.id} onEditDone={onEditDone} />
+          ))}
+        </div>
       </div>
-    </>
+    </div>
   )
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "virtual-usb-manager",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Move Proxmox VE USB passthrough devices between VMs by drag and drop",
   "license": "MIT",
   "type": "module",
